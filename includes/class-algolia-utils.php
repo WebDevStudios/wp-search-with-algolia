@@ -267,8 +267,24 @@ class Algolia_Utils {
 
 			if ( false === $cut_at_position ) {
 				$cut_at_position = $max_size;
+
+				// A byte limit can land inside a UTF-8 character. Back up to its first byte.
+				while ( $cut_at_position > 0 && ( ord( $content[ $cut_at_position ] ) & 0xC0 ) === 0x80 ) {
+					--$cut_at_position;
+				}
+
+				// If the limit is smaller than one character, keep that character whole.
+				if ( 0 === $cut_at_position ) {
+					$cut_at_position = 1;
+					while ( isset( $content[ $cut_at_position ] ) && ( ord( $content[ $cut_at_position ] ) & 0xC0 ) === 0x80 ) {
+						++$cut_at_position;
+					}
+				}
 			}
 			$parts[] = $prefix . substr( $content, 0, $cut_at_position );
+			if ( strlen( $content ) === $cut_at_position ) {
+				break;
+			}
 			$content = substr( $content, $cut_at_position );
 
 			$prefix = '… ';
