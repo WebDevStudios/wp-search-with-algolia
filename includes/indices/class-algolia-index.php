@@ -10,7 +10,6 @@
 
 use WebDevStudios\WPSWA\Algolia\AlgoliaSearch\Exceptions\AlgoliaException;
 use WebDevStudios\WPSWA\Algolia\AlgoliaSearch\Api\SearchClient;
-use WebDevStudios\WPSWA\Algolia\AlgoliaSearch\Model\Search\SearchParamsObject;
 
 /**
  * Class Algolia_Index
@@ -181,13 +180,7 @@ abstract class Algolia_Index {
 
 		return $this->get_client()->searchSingleIndex(
 			$this->get_name(),
-			( new SearchParamsObject() )
-				->setQuery( $query )
-				->setAttributesToRetrieve( $args['attributesToRetrieve'] )
-				->setHitsPerPage( $args['hitsPerPage'] )
-				->setPage( $args['page'] )
-				->setHighlightPreTag( $args['highlightPreTag'] )
-				->setHighlightPostTag( $args['highlightPostTag'] )
+			$this->prepare_search_params( $query, $args )
 		);
 	}
 
@@ -208,17 +201,35 @@ abstract class Algolia_Index {
 		$replica      = $this->get_replica( $order_by, $order );
 		$replica_name = $replica->get_replica_index_name( $this );
 
-		return $this->get_client()->searchSingleIndex(
-			$replica_name,
-			( new SearchParamsObject() )
-				->setQuery( $query )
-				->setAttributesToRetrieve( $args['attributesToRetrieve'] )
-				->setHitsPerPage( $args['hitsPerPage'] )
-				->setPage( $args['page'] )
-				->setHighlightPreTag( $args['highlightPreTag'] )
-				->setHighlightPostTag( $args['highlightPostTag'] )
-				->setRanking( $replica->get_ranking() )
+		$params            = $this->prepare_search_params( $query, $args );
+		$params['ranking'] = $replica->get_ranking();
+
+		return $this->get_client()->searchSingleIndex( $replica_name, $params );
+	}
+
+	/**
+	 * Prepare the search parameters sent to Algolia.
+	 *
+	 * @author WebDevStudios <contact@webdevstudios.com>
+	 * @since  3.0.3
+	 *
+	 * @param string     $query The query.
+	 * @param array|null $args  The args.
+	 *
+	 * @return array
+	 */
+	private function prepare_search_params( $query, $args ) {
+		// Leave null values out, so Algolia applies its own defaults.
+		$params = array_filter(
+			(array) $args,
+			function ( $value ) {
+				return null !== $value;
+			}
 		);
+
+		$params['query'] = (string) $query;
+
+		return $params;
 	}
 
 	/**
