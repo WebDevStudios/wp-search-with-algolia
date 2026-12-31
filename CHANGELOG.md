@@ -1,3 +1,6 @@
+## 3.0.3
+* Fixed: Additional search parameters added through the `algolia_search_params` filter, such as `filters`, are sent to Algolia again for both regular and sorted searches. They were ignored since 3.0.0.
+
 ## 3.0.2
 * Fixed: Editing a term no longer adds posts to the searchable posts index when their post type is excluded by the `algolia_searchable_post_types` filter, or when the site does not use that index.
 * Fixed: Critical error on the plugin admin screens when the stored Admin API key is no longer valid (e.g. after rotating it in the Algolia dashboard). An admin notice is now shown instead so the credentials can be updated.

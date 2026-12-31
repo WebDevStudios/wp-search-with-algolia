@@ -203,7 +203,10 @@ class Algolia_Search {
 			$post_ids = [ 0 ];
 		}
 
-		$query->set( 'posts_per_page', $params['hitsPerPage'] );
+		// Follow the page size Algolia applied, as the filter may have removed or exceeded `hitsPerPage`.
+		$per_page = $results['length'] ?? $results['hitsPerPage'] ?? $params['hitsPerPage'] ?? (int) get_option( 'posts_per_page' );
+
+		$query->set( 'posts_per_page', $per_page );
 		$query->set( 'offset', 0 );
 
 		$post_types = 'any';
